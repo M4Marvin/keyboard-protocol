@@ -34,9 +34,10 @@ unverified until a board has been written through this library and read back.
 
 | Field | Value |
 |---|---|
-| VID:PID | `0x3434:0xD030` |
+| USB device (dongle) | Keychron Link receiver, VID:PID `0x3434:0xD030` (shared tri-mode receiver PID; PnP `REV_=300`, `Port_#0001.Hub_#0002`) |
+| Keyboard identity | `0x3434:0x0A30` (wired K3 Max ANSI RGB; reported in the VIA protocol-version reply bytes 3..6, and the reason the definition catalog id is `875825712` = `0x3434_0A30`) |
 | Product name (WebHID) | `Keychron Link ` |
-| VIA protocol | **12** (cmd `0x01` → `[01, 00, 12, …]`) |
+| VIA protocol | **12**, followed by keyboard VID/PID `0x3434:0x0A30` in the reply (`[01, 00, 12, 34, 34, 0A, 30, 01, 01, …]`) |
 | KC protocol | **2** (cmd `0xA0` → `[A0, 02, 00, 00]`) |
 | Firmware (cmd `0xA1`) | ASCII `v1.0.1 2024-08-02-14:23:14` |
 | KC support-feature byte (cmd `0xA2`) | `0x07` (bit meanings not traced) |
@@ -65,7 +66,7 @@ polling (`0xA3`, below) runs concurrently on the same channel.
   per-row byte and bit reversal; payload starts at byte 3 for protocol ≥ 12 in
   Launcher's parser) and id 4 (device-config version, used by Launcher to pick
   the `v3`/`v2` definition) are bundle-traced; clean responses for this board
-  were not captured (polling interleave).
+  were captured cleanly with command-matched filtering and returned all-zero payloads (id 4 version 0; id 3 no layout-option bits set).
 
 ## Lighting (rgb_matrix custom menu)
 
@@ -127,8 +128,8 @@ identification/firmware.
   (cmd `0x09`) on this firmware is untested.
 - Custom-menu colour value encoding (menu 3, value 4 returned `[240, 255]`)
   was not traced to a byte-level packing.
-- Keyboard-value id 3/id 4 responses were not cleanly captured due to
-  current-layer polling interleave.
+- Keyboard-value id 3 and id 4 both returned all-zero payloads under command-matched capture; the layout-options bitmap therefore carries no set bits in the captured window (parser traced in the bundle).
+- Firmware currency at observation time: keyboard `v1.0.1 2024-08-02-14:23:14` (Launcher product API lists 1.1.1 as latest for `3434:0A30`); dongle current V0.3.0 (PnP `REV_=300`), latest d.3.1 listed. No update was performed.
 - Receiver-channel (`0x8C`) frames beyond the `0xAA55` magic and ASCII replies
   are unresolved, as is the `0xB2` probe reply.
 - Connection-mode specifics (DIP read, Bluetooth transport) were not exercised;
